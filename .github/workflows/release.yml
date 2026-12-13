@@ -1,0 +1,44 @@
+name: Release ViceMP Launcher
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          cat <<'EOF' > /tmp/release_notes.md
+          ## ViceMP Launcher — GTA 6 Edition (VI:MP)
+
+          ### O que está incluído
+          - **Executável x64 (`ViceMPLauncher.exe`)** pronto para uso (sem dependências externas).
+          - **Teste de servidor online (`Testar Servidor Online`)** e **atualização da lista de servidores (`Atualizar Lista`)** via UDP (VI:MP v2 INFO).
+          - **Configurador completo do `vimp.ini`** (`server`, `name`, `move`, `delay_ms`, `ui_scale`, `tags`, `players_list`, `notices`, `debug`, `freeroam`, `tag_range`, `model`).
+          - **Seletor de Runners com pastas `mods` separadas**: `Darner`, `Larp-AMD`, `Larp Community` e `Vodka`.
+          - **Interface opaca em DIB 32-bit** (`ACCENT_DISABLED`), evitando transparência indesejada no Windows / Windhawk.
+
+          ### Como usar
+          1. Baixe `ViceMPLauncher.exe` nos arquivos abaixo.
+          2. Escolha seu runner (`Darner`, `Larp-AMD`, `Larp Community` ou `Vodka`) e selecione o servidor.
+          3. Ajuste seu apelido e opções e clique em **Aplicar no vimp.ini**.
+          EOF
+
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" dist/ViceMPLauncher.exe --clobber
+          else
+            gh release create "$TAG_NAME" dist/ViceMPLauncher.exe \
+              --title "ViceMP Launcher — GTA 6 Edition ($TAG_NAME)" \
+              --notes-file /tmp/release_notes.md
+          fi
