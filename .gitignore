@@ -1,0 +1,11 @@
+build/
+*.res
+*.pdb
+*.obj
+*.o
+dist/ViceMPLauncher.ini
+dist/*.lnk
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
